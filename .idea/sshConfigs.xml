@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SshConfigs">
+    <configs>
+      <sshConfig authType="PASSWORD" host="ssh.megabytepl.nichost.ru" id="cbf70313-b2d4-42d1-8893-bce07486a5ca" port="22" nameFormat="DESCRIPTIVE" username="megabytepl" useOpenSSHConfig="true" />
+    </configs>
+  </component>
+</project>
