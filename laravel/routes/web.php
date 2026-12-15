@@ -1,8 +1,19 @@
 <?php
 
 use App\Http\Controllers\B2bPageController;
+use App\Http\Controllers\PharmacyCatalogController;
+use App\Livewire\PharmacySearch;
 use Illuminate\Support\Facades\Route;
 
+Route::prefix('pharmacies')
+    ->name('pharmacies.')
+    ->group(function () {
+        Route::get('/', PharmacySearch::class)->name('index');
+
+        Route::get('/city/{city:slug}', [PharmacyCatalogController::class, 'city'])->name('city');
+
+        Route::get('/product/{id}', [PharmacyCatalogController::class, 'product'])->name('product');
+    });
 
 Route::domain('apteka.megabyteplus.ru')
     ->group(function () {
