@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\B2bLeadCreatedMail;
 use App\Models\B2bLead;
 use App\Models\Page;
 use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 
@@ -107,6 +110,26 @@ class B2bPageController extends Controller
             'status' => 'new',
         ]);
 
+        $mailSettings = SiteSetting::getValue('b2b_mail', []);
+        if (isset($mailSettings['value']) && is_array($mailSettings['value'])) {
+            $mailSettings = $mailSettings['value'];
+        }
+
+        $isEnabled = $mailSettings['enabled'] ?? true;
+
+        $recipients = $mailSettings['recipients'] ?? ['megabyteplus@yandex.ru'];
+
+        $recipients = array_filter((array)$recipients);
+
+        if ($isEnabled && !empty($recipients)) {
+            try {
+                Mail::to($recipients)
+                    ->send(new B2bLeadCreatedMail($lead));
+            } catch (\Throwable $e) {
+                Log::error("Ошибка отправки: заявка $lead->id; ошибка: " . $e->getMessage());
+            }
+        }
+
         return response()->json([
             'ok' => true,
             'id' => $lead->id,
@@ -119,8 +142,12 @@ class B2bPageController extends Controller
             ->where('is_published', true)
             ->firstOrFail();
 
-        return view('b2b.price', [
+        return view('b2b.page', [
             'page' => $page,
+            'seo' => [
+                'title' => $page->title,
+                'description' => $page->meta_description ?? '',
+            ],
         ]);
     }
 }
