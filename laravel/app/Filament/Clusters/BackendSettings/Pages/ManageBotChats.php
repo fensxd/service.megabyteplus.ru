@@ -30,9 +30,11 @@ class ManageBotChats extends Page
         }
 
         $chat = BotChat::findOrFail($this->selectedChatId);
-        $botService->sendMessage($chat, $this->messageText);
+        $message = $botService->sendMessage($chat, $this->messageText);
 
-        $this->messageText = '';
+        if ($message) {
+            $this->messageText = '';
+        }
     }
 
     public function getChatsProperty()
